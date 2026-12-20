@@ -1,0 +1,128 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: forgejo
+  namespace: forgejo
+spec:
+  interval: 30m
+  releaseName: forgejo
+  targetNamespace: forgejo
+
+  chartRef:
+    kind: OCIRepository
+    name: forgejo
+    namespace: forgejo
+
+  install:
+    createNamespace: false
+    remediation:
+      retries: 3
+
+  upgrade:
+    remediation:
+      retries: 3
+
+  valuesFrom:
+    - kind: Secret
+      name: forgejo-values
+      valuesKey: values.yaml
+
+  values:
+    nodeSelector:
+      node-role.kubernetes.io/control-plane: "true"
+
+    tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Equal
+        value: "true"
+        effect: NoSchedule
+
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        memory: 1Gi
+
+    service:
+      ssh:
+        type: ClusterIP
+        clusterIP: ""
+        port: 22
+
+    gitea:
+      config:
+        server:
+          DOMAIN: forgejo.home.arpa
+          ROOT_URL: https://forgejo.home.arpa/
+          PUBLIC_URL_DETECTION: never
+          SSH_DOMAIN: forgejo.home.arpa
+          SSH_PORT: 22
+          SSH_LISTEN_PORT: 2222
+          START_SSH_SERVER: true
+
+        database:
+          DB_TYPE: sqlite3
+          PATH: /data/gitea/forgejo.db
+
+        service:
+          DISABLE_REGISTRATION: true
+
+        repository:
+          DEFAULT_BRANCH: main
+          ENABLE_PUSH_CREATE_USER: true
+
+        repository.signing:
+          SIGNING_KEY: "33F9026945F7AF1D98C267C19E1E8A17BF8E5DFE"
+          SIGNING_NAME: Forgejo
+          SIGNING_EMAIL: forgejo@home.arpa
+
+        security:
+          ALLOWED_HOST_LIST: "*.home.arpa,*.svc.cluster.local"
+
+        migrations:
+          ALLOW_LOCALNETWORKS: true
+          ALLOWED_DOMAINS: "*.home.arpa,*.svc.cluster.local,github.com"
+
+    signing:
+      enabled: true
+      existingSecret: forgejo-gpg-key
+
+    extraVolumes:
+      - name: homelab-trust
+        configMap:
+          name: homelab-trust
+
+    extraContainerVolumeMounts:
+      - name: homelab-trust
+        mountPath: /etc/ssl/certs/ca-certificates.crt
+        subPath: ca-certificates.crt
+        readOnly: true
+
+    persistence:
+      enabled: true
+      claimName: forgejo-data
+      size: 20Gi
+      storageClass: local-path
+
+    ingress:
+      enabled: true
+      className: traefik
+      annotations:
+        cert-manager.io/cluster-issuer: homelab-ca
+        gethomepage.dev/enabled: "true"
+        gethomepage.dev/name: Forgejo
+        gethomepage.dev/group: Platform
+        gethomepage.dev/icon: forgejo.png
+        gethomepage.dev/description: Git server & Flux source of truth
+        gethomepage.dev/pod-selector: "app.kubernetes.io/name=forgejo"
+        gethomepage.dev/showStats: "true"
+      hosts:
+        - host: forgejo.home.arpa
+          paths:
+            - path: /
+              pathType: Prefix
+      tls:
+        - hosts:
+            - forgejo.home.arpa
+          secretName: forgejo-tls
