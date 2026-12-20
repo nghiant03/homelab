@@ -37,20 +37,20 @@ spec:
       env:
         WOODPECKER_OPEN: true
         WOODPECKER_ADMIN: nghiant03
-        WOODPECKER_GITEA: true
-        WOODPECKER_GITEA_CLIENT:
+        WOODPECKER_FORGEJO: true
+        WOODPECKER_FORGEJO_CLIENT:
           valueFrom:
             secretKeyRef:
-              name: gitea-oauth
+              name: forgejo-oauth
               key: client-id
-        WOODPECKER_GITEA_SECRET:
+        WOODPECKER_FORGEJO_SECRET:
           valueFrom:
             secretKeyRef:
-              name: gitea-oauth
+              name: forgejo-oauth
               key: client-secret
-        WOODPECKER_GITEA_URL: "http://gitea-http.gitea.svc.cluster.local:3000"
+        WOODPECKER_FORGEJO_URL: "http://forgejo-http.forgejo.svc.cluster.local:3000"
         WOODPECKER_HOST: "https://woodpecker-ci.home.arpa/"
-        WOODPECKER_EXPERT_FORGE_OAUTH_HOST: "https://gitea.home.arpa"
+        WOODPECKER_EXPERT_FORGE_OAUTH_HOST: "https://forgejo.home.arpa"
 
       ingress:
         enabled: true

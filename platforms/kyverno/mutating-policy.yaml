@@ -34,7 +34,7 @@ spec:
                   },
                   Object.spec.containers.volumeMounts{
                     name: "homelab-ca-registry",
-                    mountPath: "/etc/docker/certs.d/gitea.home.arpa/ca.crt",
+                    mountPath: "/etc/docker/certs.d/forgejo.home.arpa/ca.crt",
                     subPath: "ca-certificates.crt",
                     readOnly: true
                   }

@@ -5,5 +5,6 @@ resources:
   - namespace.yaml
   - oci-repository.yaml
   - helm-release.yaml
+  - ingress-tcp.yaml
   - secret-values.yaml
   - secret-signing-key.yaml
