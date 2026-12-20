@@ -7,7 +7,6 @@ resources:
   - external-dns
   - flux-system
   - forgejo
-  - gitea
   - headlamp
   - kuberay-operator
   - kyverno
