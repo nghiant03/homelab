@@ -10,3 +10,4 @@ resources:
   - role.yaml
   - cluster-role.yaml
   - secret-oauth.yaml
+  - proxy-class.yaml

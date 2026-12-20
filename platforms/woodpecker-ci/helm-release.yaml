@@ -21,6 +21,19 @@ spec:
 
   values:
     server:
+      nodeSelector:
+        node-role.kubernetes.io/control-plane: "true"
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Equal
+          value: "true"
+          effect: NoSchedule
+      resources:
+        requests:
+          cpu: 50m
+          memory: 96Mi
+        limits:
+          memory: 512Mi
       env:
         WOODPECKER_OPEN: true
         WOODPECKER_ADMIN: nghiant03

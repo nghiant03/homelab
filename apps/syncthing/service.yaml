@@ -18,6 +18,7 @@ metadata:
   namespace: syncthing
   annotations:
     tailscale.com/hostname: syncthing
+    tailscale.com/proxy-class: control-plane
     external-dns.kubernetes.io/hostname: syncthing-sync.home.arpa
 spec:
   type: LoadBalancer

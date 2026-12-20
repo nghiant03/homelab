@@ -15,9 +15,22 @@ spec:
       labels:
         app.kubernetes.io/name: syncthing
     spec:
+      nodeSelector:
+        node-role.kubernetes.io/control-plane: "true"
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Equal
+          value: "true"
+          effect: NoSchedule
       containers:
         - name: syncthing
           image: syncthing/syncthing:2.2.0
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              memory: 512Mi
           env:
             - name: PUID
               value: "1000"
