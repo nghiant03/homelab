@@ -3,6 +3,7 @@ kind: CustomResourceDefinition
 metadata:
     annotations:
         controller-gen.kubebuilder.io/version: v0.17.0
+        kustomize.toolkit.fluxcd.io/prune: disabled
     name: connectors.tailscale.com
 spec:
     group: tailscale.com
