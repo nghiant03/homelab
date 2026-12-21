@@ -3,11 +3,7 @@ kind: Kustomization
 
 resources:
   - namespace.yaml
-  - crd
-  - deployment.yaml
-  - service-account.yaml
-  - ingress-class.yaml
-  - role.yaml
-  - cluster-role.yaml
   - secret-oauth.yaml
+  - helm-repository.yaml
+  - helm-release.yaml
   - proxy-class.yaml
