@@ -107,6 +107,9 @@ roleRef:
   kind: ClusterRole
   name: headlamp-viewer
 subjects:
+  - kind: User
+    apiGroup: rbac.authorization.k8s.io
+    name: oidc:nghiant03
   - kind: ServiceAccount
     name: headlamp-viewer
     namespace: kube-system

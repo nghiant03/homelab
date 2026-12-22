@@ -34,11 +34,27 @@ spec:
 
       containers:
         - name: headlamp
-          image: ghcr.io/headlamp-k8s/headlamp:latest
+          image: ghcr.io/headlamp-k8s/headlamp:v0.47.0
           args:
             - "-in-cluster"
             - "-plugins-dir=/headlamp/plugins"
+            - "-oidc-idp-issuer-url=https://forgejo.home.arpa"
+            - "-oidc-callback-url=https://headlamp.home.arpa/oidc-callback"
+            - "-oidc-scopes=profile,email,groups"
+            - "-oidc-use-pkce=true"
+            - "-oidc-auto-login=true"
+            - "-oidc-ca-file=/etc/ssl/certs/ca-certificates.crt"
           env:
+            - name: HEADLAMP_CONFIG_OIDC_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: headlamp-oidc
+                  key: client-id
+            - name: HEADLAMP_CONFIG_OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: headlamp-oidc
+                  key: client-secret
             - name: HEADLAMP_CONFIG_TRACING_ENABLED
               value: "true"
             - name: HEADLAMP_CONFIG_METRICS_ENABLED
@@ -48,7 +64,7 @@ spec:
             - name: HEADLAMP_CONFIG_SERVICE_NAME
               value: "headlamp"
             - name: HEADLAMP_CONFIG_SERVICE_VERSION
-              value: "latest"
+              value: "v0.47.0"
           ports:
             - containerPort: 4466
               name: http
@@ -71,9 +87,16 @@ spec:
           volumeMounts:
             - mountPath: /headlamp/plugins
               name: headlamp-plugins
+            - mountPath: /etc/ssl/certs/ca-certificates.crt
+              name: homelab-trust
+              subPath: ca-certificates.crt
+              readOnly: true
 
       volumes:
         - name: headlamp-plugins
           emptyDir: {}
+        - name: homelab-trust
+          configMap:
+            name: homelab-trust
       nodeSelector:
         'kubernetes.io/os': linux
