@@ -1,0 +1,32 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: trilium
+  namespace: trilium
+  annotations:
+    cert-manager.io/cluster-issuer: homelab-ca
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/name: Trilium
+    gethomepage.dev/group: Apps
+    gethomepage.dev/icon: trilium.png
+    gethomepage.dev/description: Personal knowledge base
+    gethomepage.dev/href: "https://trilium.home.arpa/"
+    gethomepage.dev/pod-selector: "app.kubernetes.io/name=trilium"
+    gethomepage.dev/showStats: "true"
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - trilium.home.arpa
+      secretName: trilium-tls
+  rules:
+    - host: trilium.home.arpa
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: trilium
+                port:
+                  number: 8080
