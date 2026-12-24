@@ -16,6 +16,7 @@ spec:
         app.kubernetes.io/name: trilium
     spec:
       automountServiceAccountToken: false
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
